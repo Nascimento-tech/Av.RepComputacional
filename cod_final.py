@@ -13,7 +13,7 @@ class GrafoListaAdjacencia:
     def remover_vertice(self, v):
         if v not in self.adj:
             print(f"Vertice {v} nao encontrado")
-            return8
+            return
         del self.adj[v]
         for vertice in self.adj:
             if v in self.adj[vertice]:
@@ -135,6 +135,54 @@ class GrafoListaAdjacencia:
 
         print(f"Nao existe caminho entre '{origem}' e '{destino}'.")
         return []
+
+    def busca_em_profundidade(self, origem):
+        if origem not in self.adj:
+            print(f"Vertice '{origem}' nao encontrado.")
+            return []
+
+        pilha = [origem]
+        visitados = []
+
+        while pilha:
+            atual = pilha.pop()
+            if atual not in visitados:
+                visitados.append(atual)
+
+            for vizinho in self.listar_vizinhos(atual, silencioso=True):
+                if vizinho not in pilha and vizinho not in visitados:
+                    pilha.append(vizinho)
+
+        print(f"Busca em profundidade: {' -> '.join(visitados)}")
+        return visitados
+
+    def detectar_ciclo(self, origem):
+        if origem not in self.adj:
+            print(f"Vertice '{origem}' nao encontrado.")
+            return False
+
+        pilha = [{'vertice': origem, 'pai': None}]
+        visitados = []
+
+        while pilha:
+            item = pilha.pop()
+            atual = item['vertice']
+            pai = item['pai']
+
+            if atual not in visitados:
+                visitados.append(atual)
+
+            for vizinho in self.listar_vizinhos(atual, silencioso=True):
+                na_pilha = any(elem['vertice'] == vizinho for elem in pilha)
+                if not na_pilha and vizinho not in visitados:
+                    pilha.append({'vertice': vizinho, 'pai': atual})
+                else:
+                    if vizinho != pai:
+                        print(f"Ciclo detectado! (Transicao {atual} -> {vizinho})")
+                        return True
+
+        print("Nenhum ciclo detectado.")
+        return False
 
 
 class GrafoMatriz:
@@ -301,6 +349,54 @@ class GrafoMatriz:
         print(f"Nao existe caminho entre '{origem}' e '{destino}'.")
         return []
 
+    def busca_em_profundidade(self, origem):
+        if origem not in self.vertices:
+            print(f"Vertice '{origem}' nao encontrado.")
+            return []
+
+        pilha = [origem]
+        visitados = []
+
+        while pilha:
+            atual = pilha.pop()
+            if atual not in visitados:
+                visitados.append(atual)
+
+            for vizinho in self.listar_vizinhos(atual, silencioso=True):
+                if vizinho not in pilha and vizinho not in visitados:
+                    pilha.append(vizinho)
+
+        print(f"Busca em profundidade: {' -> '.join(visitados)}")
+        return visitados
+
+    def detectar_ciclo(self, origem):
+        if origem not in self.vertices:
+            print(f"Vertice '{origem}' nao encontrado.")
+            return False
+
+        pilha = [{'vertice': origem, 'pai': None}]
+        visitados = []
+
+        while pilha:
+            item = pilha.pop()
+            atual = item['vertice']
+            pai = item['pai']
+
+            if atual not in visitados:
+                visitados.append(atual)
+
+            for vizinho in self.listar_vizinhos(atual, silencioso=True):
+                na_pilha = any(elem['vertice'] == vizinho for elem in pilha)
+                if not na_pilha and vizinho not in visitados:
+                    pilha.append({'vertice': vizinho, 'pai': atual})
+                else:
+                    if vizinho != pai:
+                        print(f"Ciclo detectado! (Transicao {atual} -> {vizinho})")
+                        return True
+
+        print("Nenhum ciclo detectado.")
+        return False
+
 
 class GrafoListaArestas:
     def __init__(self, dir=True):
@@ -464,6 +560,54 @@ class GrafoListaArestas:
         print(f"Nao existe caminho entre '{origem}' e '{destino}'.")
         return []
 
+    def busca_em_profundidade(self, origem):
+        if origem not in self.vertices:
+            print(f"Vertice '{origem}' nao encontrado.")
+            return []
+
+        pilha = [origem]
+        visitados = []
+
+        while pilha:
+            atual = pilha.pop()
+            if atual not in visitados:
+                visitados.append(atual)
+
+            for vizinho in self.listar_vizinhos(atual, silencioso=True):
+                if vizinho not in pilha and vizinho not in visitados:
+                    pilha.append(vizinho)
+
+        print(f"Busca em profundidade: {' -> '.join(visitados)}")
+        return visitados
+
+    def detectar_ciclo(self, origem):
+        if origem not in self.vertices:
+            print(f"Vertice '{origem}' nao encontrado.")
+            return False
+
+        pilha = [{'vertice': origem, 'pai': None}]
+        visitados = []
+
+        while pilha:
+            item = pilha.pop()
+            atual = item['vertice']
+            pai = item['pai']
+
+            if atual not in visitados:
+                visitados.append(atual)
+
+            for vizinho in self.listar_vizinhos(atual, silencioso=True):
+                na_pilha = any(elem['vertice'] == vizinho for elem in pilha)
+                if not na_pilha and vizinho not in visitados:
+                    pilha.append({'vertice': vizinho, 'pai': atual})
+                else:
+                    if vizinho != pai:
+                        print(f"Ciclo detectado! (Transicao {atual} -> {vizinho})")
+                        return True
+
+        print("Nenhum ciclo detectado.")
+        return False
+
 
 def menu():
     print("\n" + "="*40)
@@ -490,7 +634,7 @@ def menu():
 
     while True:
         print("\n" + "="*40)
-        print("            MENU DE OPCOES")
+        print("-------------MENU DE OPCOES-------------")
         print("="*40)
         print("1. Inserir vertice")
         print("2. Remover vertice")
@@ -503,10 +647,12 @@ def menu():
         print("9. Exibir estrutura do grafo")
         print("10. Busca em largura (BFS)")
         print("11. Menor caminho (BFS)")
+        print("12. Busca em profundidade (DFS)")
+        print("13. Detectar ciclos (DFS)")
         print("0. Sair")
         print("="*40)
 
-        opcao = input("Escolha uma opcao (0-11): ").strip()
+        opcao = input("Escolha uma opcao (0-13): ").strip()
 
         if opcao == "1":
             v = input("Digite o nome do vertice: ").strip()
@@ -547,6 +693,14 @@ def menu():
             destino = input("Vertice de destino: ").strip()
             if origem and destino:
                 g.menor_caminho(origem, destino)
+        elif opcao == "12":
+            origem = input("Vertice de origem: ").strip()
+            if origem:
+                g.busca_em_profundidade(origem)
+        elif opcao == "13":
+            origem = input("Vertice de origem: ").strip()
+            if origem:
+                g.detectar_ciclo(origem)
         elif opcao == "0":
             print("\nSaindo do programa. Ate logo!")
             break
